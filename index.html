@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover" />
+<title>Энергосчётчик — Энергоменеджмент лидера</title>
+<meta name="theme-color" content="#2E4A39" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Энергосчётчик" />
+<style>
+  :root{
+    --green:#2e4a39; --green-d:#243b2d; --cream:#ede7d9; --card:#f6f1e6;
+    --gold:#c19a4b; --maroon:#8b3a3a; --amber:#c8762f;
+    --text:#23302a; --muted:#6c7a70; --border:#ddd3c0; --line:#e6ddca;
+    --shadow:0 4px 16px rgba(35,48,42,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+    background:var(--cream); color:var(--text); line-height:1.5;
+    min-height:100vh; min-height:100dvh; padding-bottom:84px;
+  }
+  .serif{font-family:Georgia,'Times New Roman',serif;}
+  /* ШАПКА */
+  header{position:sticky;top:0;z-index:30;background:var(--green);color:#f3eedf;}
+  .hwrap{max-width:640px;margin:0 auto;padding:0 16px;height:56px;display:flex;align-items:center;gap:10px;}
+  .logo{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .logo svg{width:22px;height:22px;}
+  .htitle{font-family:Georgia,serif;font-size:18px;font-weight:700;letter-spacing:.3px;line-height:1.1;}
+  .hsub{font-size:11px;opacity:.75;}
+  /* КОНТЕНТ */
+  main{max-width:640px;margin:0 auto;padding:20px 16px 8px;}
+  .page{display:none;}
+  .page.active{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1.title{font-family:Georgia,serif;font-size:23px;font-weight:600;}
+  .lead{font-size:14px;color:var(--muted);margin-top:2px;margin-bottom:18px;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;box-shadow:var(--shadow);margin-bottom:18px;}
+  .card h2{font-size:16px;font-weight:600;margin-bottom:2px;}
+  .card .hint{font-size:12px;color:var(--muted);margin-bottom:12px;}
+  .row{display:flex;align-items:center;justify-content:space-between;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;}
+  input[type=text],textarea,select{
+    width:100%;font:inherit;font-size:14px;padding:9px 11px;border:1px solid var(--border);
+    border-radius:9px;background:#fbf7ec;color:var(--text);
+  }
+  textarea{resize:vertical;min-height:64px;}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:transparent;}
+  /* ползунки */
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;background:#ddd3c0;outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--green);border:2px solid #fbf7ec;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer;}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--green);border:2px solid #fbf7ec;cursor:pointer;}
+  .rng-row{display:flex;align-items:center;gap:10px;}
+  .rng-val{width:46px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;}
+  .scale-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px;}
+  /* кнопки */
+  button{font:inherit;cursor:pointer;border:none;background:none;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--green);color:#f3eedf;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;transition:filter .15s;width:100%;}
+  .btn:hover{filter:brightness(1.08);}
+  .btn:active{filter:brightness(.94);}
+  .btn-lg{padding:14px;font-size:15px;}
+  .btn-ghost{background:transparent;color:var(--green);border:1px solid var(--border);}
+  .btn-ghost:hover{background:#0000000a;}
+  .chip{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--border);color:var(--muted);background:transparent;transition:.15s;}
+  .chip.on{color:#fff;border-color:transparent;}
+  /* батарейка */
+  .batt{display:flex;align-items:center;gap:8px;}
+  .batt-body{flex:1;height:48px;border:2px solid #2330221f;border-radius:12px;padding:4px;background:#e7dcc6;position:relative;overflow:hidden;}
+  .batt-fill{height:100%;border-radius:8px;transition:width .7s ease,background .4s;}
+  .batt-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;}
+  .batt-cap{width:6px;height:24px;border-radius:0 3px 3px 0;background:#2330221f;}
+  /* энергобары */
+  .ebar{margin-bottom:11px;}
+  .ebar .top{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+  .ebar .track{height:8px;border-radius:99px;background:#e2d7c1;overflow:hidden;}
+  .ebar .fill{height:100%;border-radius:99px;}
+  /* статистические плитки */
+  .stat{background:#0000000a;border-radius:11px;padding:13px 6px;text-align:center;}
+  .stat .ico{display:flex;justify-content:center;margin-bottom:5px;}
+  .stat .num{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;}
+  .stat .lbl{font-size:11px;color:var(--muted);}
+  /* вкладки */
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);background:#0000000d;border-radius:11px;padding:4px;margin-bottom:16px;gap:3px;}
+  .tab{padding:8px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted);text-align:center;transition:.15s;}
+  .tab.on{background:var(--card);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.08);}
+  .subpage{display:none;}
+  .subpage.on{display:block;}
+  /* карточки списка */
+  .item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:11px;box-shadow:var(--shadow);}
+  .item .it-top{display:flex;gap:10px;align-items:flex-start;}
+  .tag{font-size:10px;padding:2px 7px;border-radius:99px;}
+  .empty{text-align:center;color:var(--muted);font-size:14px;padding:26px 0;}
+  /* квадрант-подсказка */
+  .quad{border-radius:11px;padding:13px;border:1px solid;margin-top:12px;}
+  .quad .qh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;}
+  .quad .qt{font-size:13px;color:var(--muted);margin-top:6px;}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto;}
+  /* термометр */
+  .thermo{position:relative;width:34px;height:170px;flex:0 0 auto;}
+  .thermo .tube{position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:16px;width:11px;border-radius:99px;background:#e2d7c1;overflow:hidden;}
+  .thermo .merc{position:absolute;bottom:0;left:0;right:0;border-radius:99px;transition:height .3s,background .3s;}
+  .thermo .bulb{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;}
+  /* нижняя навигация */
+  nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(246,241,230,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);}
+  .nwrap{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);}
+  .navbtn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0;font-size:11px;font-weight:600;color:var(--muted);transition:color .15s;}
+  .navbtn.on{color:var(--green);}
+  .navbtn svg{width:22px;height:22px;}
+  .qval{font-size:13px;color:#3c4a40;margin-top:8px;}
+  .vq{font-size:13px;color:#3c4a40;display:flex;gap:7px;margin-bottom:3px;}
+  .vq b{color:var(--green);}
+  /* тост */
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--green-d);color:#f3eedf;padding:12px 18px;border-radius:11px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.3s;z-index:50;max-width:90%;text-align:center;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  canvas{display:block;width:100%;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hwrap">
+    <span class="logo">
+      <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="#e7dcbf" stroke-width="1.5" opacity=".5"/><path d="M17 5 L9 18 H15 L14 27 L23 13 H16 Z" fill="#c19a4b"/></svg>
+    </span>
+    <div>
+      <div class="htitle">Энергосчётчик</div>
+      <div class="hsub">Энергоменеджмент лидера</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ====== СЕГОДНЯ ====== -->
+  <section class="page active" id="page-home">
+    <p class="lead" id="greeting" style="margin-bottom:2px;color:var(--muted);font-size:14px"></p>
+    <h1 class="title" style="margin-bottom:16px">Батарейка дня</h1>
+
+    <div class="card" id="batt-card"></div>
+
+    <div class="card" id="energy-card" style="display:none">
+      <h2 style="margin-bottom:13px">Четыре энергии сейчас</h2>
+      <div id="energy-bars"></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-bottom:13px">Сегодня</h2>
+      <div class="grid3">
+        <div class="stat"><div class="ico"><svg width="16" height="16" fill="none" stroke="#2e4a39" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg></div><div class="num" id="st-in" style="color:#2e4a39">+0</div><div class="lbl">приток</div></div>
+        <div class="stat"><div class="ico"><svg width="16" height="16" fill="none" stroke="#c19a4b" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg></div><div class="num" id="st-out" style="color:#c19a4b">−0</div><div class="lbl">отток</div></div>
+        <div class="stat"><div class="ico"><svg width="16" height="16" fill="none" stroke="#8b3a3a" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div><div class="num" id="st-leak" style="color:#8b3a3a">0</div><div class="lbl">утечки</div></div>
+      </div>
+    </div>
+
+    <div class="grid3">
+      <button class="card" style="margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:15px" onclick="go('zamer')"><svg width="20" height="20" fill="none" stroke="#2e4a39" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span style="font-size:12px;font-weight:600">Замер</span></button>
+      <button class="card" style="margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:15px" onclick="go('potoki')"><svg width="20" height="20" fill="none" stroke="#2e4a39" stroke-width="2" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span style="font-size:12px;font-weight:600">Потоки</span></button>
+      <button class="card" style="margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:15px" onclick="go('analiz')"><svg width="20" height="20" fill="none" stroke="#2e4a39" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span style="font-size:12px;font-weight:600">Анализ</span></button>
+    </div>
+  </section>
+
+  <!-- ====== ЗАМЕР ====== -->
+  <section class="page" id="page-zamer">
+    <h1 class="title">Замер состояния</h1>
+    <p class="lead">Честный снимок четырёх энергий прямо сейчас.</p>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:4px"><h2>Тело и чувства</h2><span style="font-size:12px;color:var(--muted)">2D-модель</span></div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <canvas id="plane" width="300" height="300" style="max-width:320px;touch-action:none;cursor:pointer"></canvas>
+        <p style="font-size:12px;color:var(--muted);margin-top:6px">Перетащи точку — где ты сейчас?</p>
+      </div>
+      <div class="quad" id="quad-box"></div>
+      <div class="grid2" style="margin-top:14px">
+        <div>
+          <label>Физическая (тело)</label>
+          <div class="rng-row"><input type="range" id="r-phys" min="-100" max="100" value="30"><span class="rng-val" id="v-phys">30</span></div>
+        </div>
+        <div>
+          <label>Эмоциональная (чувства)</label>
+          <div class="rng-row"><input type="range" id="r-emo" min="-100" max="100" value="30"><span class="rng-val" id="v-emo">30</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:2px"><h2>Вес фокуса</h2><span style="font-size:18px;font-weight:700;color:#c19a4b" id="v-mental">6 кг</span></div>
+      <p class="hint">Ментальная энергия: насколько ум собран и ясен.</p>
+      <input type="range" id="r-mental" min="0" max="10" value="6">
+      <div class="scale-lbl"><span>0 — расфокус</span><span>10 — ясность</span></div>
+      <p class="qval" id="mental-cm"></p>
+    </div>
+
+    <div class="card">
+      <h2>Температура смысла</h2>
+      <p class="hint">Ценностная энергия: насколько дело наполняет смыслом.</p>
+      <div style="display:flex;gap:18px;align-items:center">
+        <div class="thermo">
+          <div class="tube"><div class="merc" id="merc"></div></div>
+          <div class="bulb" id="bulb"></div>
+        </div>
+        <div style="flex:1">
+          <span style="font-size:26px;font-weight:700" id="v-temp">+10°C</span>
+          <input type="range" id="r-temp" min="-40" max="40" value="10" style="margin-top:10px">
+          <div class="scale-lbl"><span>−40 мороз</span><span>+40 жар</span></div>
+          <p class="qval" id="temp-cm"></p>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">
+        <p style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px">Три вопроса к себе:</p>
+        <p class="vq"><b>·</b>Зачем я это делаю?</p>
+        <p class="vq"><b>·</b>Это соответствует моим ценностям?</p>
+        <p class="vq"><b>·</b>Это ведёт меня к моей мечте?</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Голосовой якорь</h2>
+      <p class="hint">Ответь себе на эти вопросы и запиши главное.</p>
+      <p class="vq"><b>·</b>Что я сейчас чувствую?</p>
+      <p class="vq"><b>·</b>Что со мной произошло?</p>
+      <p class="vq" style="margin-bottom:10px"><b>·</b>Что я хочу себе напомнить в будущем?</p>
+      <textarea id="note" placeholder="Что со мной сейчас и что хочу запомнить…"></textarea>
+    </div>
+
+    <button class="btn btn-lg" onclick="saveMeasurement()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      Сохранить замер
+    </button>
+    <div style="height:18px"></div>
+  </section>
+
+  <!-- ====== ПОТОКИ ====== -->
+  <section class="page" id="page-potoki">
+    <h1 class="title">Потоки энергии</h1>
+    <p class="lead">Что добавляет сил, что забирает, а что течёт постоянно.</p>
+    <div class="tabs">
+      <div class="tab on" data-sub="in" onclick="subTab('in')">Притоки</div>
+      <div class="tab" data-sub="out" onclick="subTab('out')">Оттоки</div>
+      <div class="tab" data-sub="leaks" onclick="subTab('leaks')">Утечки</div>
+    </div>
+
+    <!-- Притоки -->
+    <div class="subpage on" id="sub-in">
+      <p class="lead" style="margin-bottom:12px">Событие, которое добавило энергии.</p>
+      <div id="form-in"></div>
+      <button class="btn btn-ghost" onclick="openFlowForm('in')" id="add-in"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить приток</button>
+      <div id="list-in" style="margin-top:14px"></div>
+    </div>
+    <!-- Оттоки -->
+    <div class="subpage" id="sub-out">
+      <p class="lead" style="margin-bottom:12px">Разовая потеря энергии.</p>
+      <div id="form-out"></div>
+      <button class="btn btn-ghost" onclick="openFlowForm('out')" id="add-out"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить отток</button>
+      <div id="list-out" style="margin-top:14px"></div>
+    </div>
+    <!-- Утечки -->
+    <div class="subpage" id="sub-leaks">
+      <p class="lead" style="margin-bottom:12px">Повторяющийся, фоновый канал потери сил.</p>
+      <div id="form-leak"></div>
+      <button class="btn btn-ghost" onclick="openLeakForm()" id="add-leak"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Добавить утечку</button>
+      <div id="list-leaks" style="margin-top:14px"></div>
+    </div>
+  </section>
+
+  <!-- ====== АНАЛИЗ ====== -->
+  <section class="page" id="page-analiz">
+    <h1 class="title">Анализ</h1>
+    <p class="lead">Динамика четырёх энергий и баланс потоков.</p>
+    <div id="analiz-content"></div>
+  </section>
+</main>
+
+<nav class="bottom">
+  <div class="nwrap">
+    <button class="navbtn on" data-nav="home" onclick="go('home')"><svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Сегодня</button>
+    <button class="navbtn" data-nav="zamer" onclick="go('zamer')"><svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Замер</button>
+    <button class="navbtn" data-nav="potoki" onclick="go('potoki')"><svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Потоки</button>
+    <button class="navbtn" data-nav="analiz" onclick="go('analiz')"><svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Анализ</button>
+  </div>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+/* ===================== ДАННЫЕ ===================== */
+var KEY = "energoschetchik_v1";
+function loadDB(){
+  try{ return JSON.parse(localStorage.getItem(KEY)) || {measurements:[],flows:[],leaks:[]}; }
+  catch(e){ return {measurements:[],flows:[],leaks:[]}; }
+}
+function saveDB(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){} }
+var DB = loadDB();
+
+/* ===================== СПРАВОЧНИКИ ===================== */
+var ENERGIES = {
+  physical:{label:"Физическая",short:"Тело",color:"#2e7d5b"},
+  emotional:{label:"Эмоциональная",short:"Чувства",color:"#b14a4a"},
+  mental:{label:"Ментальная",short:"Фокус",color:"#c19a4b"},
+  value:{label:"Ценностная",short:"Смысл",color:"#c8762f"}
+};
+var ORDER = ["physical","emotional","mental","value"];
+var QUADRANTS = {
+  1:{title:"Ресурс и поток",state:"Ты в драйве",hint:"Силы есть, и на душе светло. Это твоё ресурсное состояние — действуй из него.",color:"#2e7d5b"},
+  2:{title:"Напряжение",state:"Жёсткость, на пределе",hint:"Сил много, но эмоции в минусе. Раздражение и «через силу». Сбрось напряжение, добавь мягкости.",color:"#c19a4b"},
+  3:{title:"Риск выгорания",state:"Воодушевление без сил",hint:"На эмоциях ты летишь, но тело уже на нуле. Притормози и восстанови физику, иначе будет провал.",color:"#c8762f"},
+  4:{title:"Апатия",state:"Обесточенность",hint:"И сил нет, и радости нет. Самый важный сигнал остановиться и бережно перезагрузиться.",color:"#8b3a3a"}
+};
+var ROOT_TYPES={obida:"Обида",complex:"Комплекс",question:"Нерешённый вопрос",fear:"Страх",doubt:"Неуверенность",other:"Другое"};
+var REGULARITY={daily:"Каждый день",weekly:"Раз в неделю",situational:"Ситуативно"};
+var LEAK_STATUS={active:{label:"Активна",color:"#8b3a3a"},inwork:{label:"В работе",color:"#c19a4b"},closed:{label:"Закрыта",color:"#2e7d5b"}};
+
+function getQuadrant(p,e){ if(e>=0&&p>=0)return 1; if(e<0&&p>=0)return 2; if(e>=0&&p<0)return 3; return 4; }
+function focusComment(k){ if(k>=8)return "Ясность: ум собран, ты глубоко в фокусе"; if(k>=4)return "Рабочее с переключениями: внимание скачет"; return "Расфокус: ум распылён на множество мелочей"; }
+function meaningComment(t){ if(t>=20)return "Горячо: дело наполняет смыслом и зажигает"; if(t>=5)return "Тепло: смысл есть, он поддерживает"; if(t>-5)return "Прохладно: смысл размыт, прислушайся к себе"; if(t>-20)return "Холодно: дело идёт вразрез с ценностями"; return "Мороз: ты делаешь чужое и не своё"; }
+function battery(m){ var phys=(m.physical+100)/200, emo=(m.emotional+100)/200, men=m.mental/10, val=(m.valueTemp+40)/80; return Math.round((phys+emo+men+val)/4*100); }
+function battMsg(p){ if(p>=75)return "Ты заряжен. Самое время на большие дела и на то, чтобы вести за собой."; if(p>=50)return "Заряд рабочий. Береги его — не сливай на лишнее."; if(p>=25)return "Заряд тает. Подумай, где добавить приток и закрыть утечки."; return "Почти разряжен. Сейчас твоя задача — бережно восстановиться."; }
+function battColor(p){ return p>=75?"#2e7d5b":p>=50?"#c19a4b":p>=25?"#c8762f":"#8b3a3a"; }
+function fmtDate(t){ var d=new Date(t); return d.toLocaleDateString("ru-RU",{day:"numeric",month:"long"})+", "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"}); }
+function pluralZamer(n){ var a=n%10,b=n%100; if(a===1&&b!==11)return "замер"; if(a>=2&&a<=4&&(b<10||b>=20))return "замера"; return "замеров"; }
+function esc(s){ return (s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+/* ===================== НАВИГАЦИЯ ===================== */
+function go(name){
+  document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll(".navbtn").forEach(function(b){b.classList.toggle("on",b.dataset.nav===name);});
+  window.scrollTo(0,0);
+  if(name==="home")renderHome();
+  if(name==="analiz")renderAnaliz();
+  if(name==="potoki"){renderFlows("in");renderFlows("out");renderLeaks();}
+}
+function subTab(s){
+  document.querySelectorAll("#page-potoki .tab").forEach(function(t){t.classList.toggle("on",t.dataset.sub===s);});
+  document.querySelectorAll("#page-potoki .subpage").forEach(function(p){p.classList.remove("on");});
+  document.getElementById("sub-"+s).classList.add("on");
+}
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("show");},2600); }
+
+/* ===================== ДАШБОРД ===================== */
+function renderHome(){
+  var h=new Date().getHours();
+  document.getElementById("greeting").textContent = h<6?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер";
+  var last = DB.measurements[0];
+  var bc = document.getElementById("batt-card");
+  if(!last){
+    bc.innerHTML='<div style="text-align:center;padding:8px 0">'+
+      '<svg width="32" height="32" fill="none" stroke="#6c7a70" stroke-width="2" viewBox="0 0 24 24" style="margin:0 auto 8px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'+
+      '<p style="font-size:14px;color:var(--muted);margin-bottom:14px">Замеров пока нет. Сделай первый, чтобы увидеть свой заряд.</p>'+
+      '<button class="btn" style="width:auto;margin:0 auto;display:inline-flex" onclick="go(\'zamer\')"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Сделать замер</button></div>';
+    document.getElementById("energy-card").style.display="none";
+  } else {
+    var p = battery(last), col=battColor(p);
+    bc.innerHTML='<div class="batt"><div class="batt-body"><div class="batt-fill" style="width:'+p+'%;background:'+col+'"></div><div class="batt-pct">'+p+'%</div></div><div class="batt-cap"></div></div>'+
+      '<p style="font-size:14px;color:#3c4a40;margin-top:13px">'+battMsg(p)+'</p>'+
+      '<div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin-top:11px"><span class="dot" style="background:'+QUADRANTS[last.quadrant].color+'"></span>'+QUADRANTS[last.quadrant].state+' · '+fmtDate(last.createdAt)+'</div>';
+    // энергобары
+    var vals={physical:(last.physical+100)/2,emotional:(last.emotional+100)/2,mental:last.mental*10,value:(last.valueTemp+40)/80*100};
+    var html="";
+    ORDER.forEach(function(k){ var v=Math.round(vals[k]); html+='<div class="ebar"><div class="top"><span style="font-weight:600">'+ENERGIES[k].label+'</span><span style="color:var(--muted)">'+v+'%</span></div><div class="track"><div class="fill" style="width:'+v+'%;background:'+ENERGIES[k].color+'"></div></div></div>'; });
+    document.getElementById("energy-bars").innerHTML=html;
+    document.getElementById("energy-card").style.display="block";
+  }
+  // сегодняшние потоки
+  var today=new Date().toDateString();
+  var tf=DB.flows.filter(function(f){return new Date(f.createdAt).toDateString()===today;});
+  var inSum=tf.filter(function(f){return f.direction==="in";}).reduce(function(s,f){return s+f.strength;},0);
+  var outSum=tf.filter(function(f){return f.direction==="out";}).reduce(function(s,f){return s+f.strength;},0);
+  var act=DB.leaks.filter(function(l){return l.status==="active";}).length;
+  document.getElementById("st-in").textContent="+"+inSum;
+  document.getElementById("st-out").textContent="−"+outSum;
+  document.getElementById("st-leak").textContent=act;
+}
+
+/* ===================== ЗАМЕР ===================== */
+var Z={phys:30,emo:30,mental:6,temp:10};
+var planeCanvas, planeCtx, dragging=false;
+function drawPlane(){
+  var c=planeCtx, S=300, PAD=20, inner=S-PAD*2;
+  c.clearRect(0,0,S,S);
+  var qc=["#2e7d5b","#c19a4b","#c8762f","#8b3a3a"]; // 1 пр-в, 2 лев-в, 3 пр-н, 4 лев-н
+  function rect(x,y,w,h,col){ c.fillStyle=col; c.globalAlpha=.13; c.fillRect(x,y,w,h); c.globalAlpha=1; }
+  rect(S/2,PAD,inner/2,inner/2,qc[0]);
+  rect(PAD,PAD,inner/2,inner/2,qc[1]);
+  rect(S/2,S/2,inner/2,inner/2,qc[2]);
+  rect(PAD,S/2,inner/2,inner/2,qc[3]);
+  // сетка
+  c.strokeStyle="#ddd3c0"; c.lineWidth=.5; c.globalAlpha=.7;
+  [.25,.5,.75].forEach(function(f){ c.beginPath(); c.moveTo(PAD,PAD+inner*f); c.lineTo(S-PAD,PAD+inner*f); c.stroke(); c.beginPath(); c.moveTo(PAD+inner*f,PAD); c.lineTo(PAD+inner*f,S-PAD); c.stroke(); });
+  c.globalAlpha=1;
+  // оси
+  c.strokeStyle="#23302a"; c.globalAlpha=.4; c.lineWidth=1.2;
+  c.beginPath(); c.moveTo(S/2,PAD); c.lineTo(S/2,S-PAD); c.stroke();
+  c.beginPath(); c.moveTo(PAD,S/2); c.lineTo(S-PAD,S/2); c.stroke();
+  c.globalAlpha=1;
+  // подписи
+  c.fillStyle="#6c7a70"; c.font="9px Manrope, sans-serif"; c.textAlign="center";
+  c.fillText("тело +",S/2,PAD-7); c.fillText("тело −",S/2,S-PAD+13);
+  c.textAlign="end"; c.fillText("чувства +",S-PAD+1,S/2-6);
+  c.textAlign="start"; c.fillText("чувства −",PAD-1,S/2-6);
+  // точка
+  var px=PAD+((Z.emo+100)/200)*inner, py=PAD+((100-Z.phys)/200)*inner;
+  c.strokeStyle="#2e4a39"; c.globalAlpha=.5; c.lineWidth=1.5; c.setLineDash([3,3]);
+  c.beginPath(); c.moveTo(S/2,S/2); c.lineTo(px,py); c.stroke(); c.setLineDash([]); c.globalAlpha=1;
+  c.fillStyle="#2e4a39"; c.globalAlpha=.25; c.beginPath(); c.arc(px,py,9,0,7); c.fill(); c.globalAlpha=1;
+  c.fillStyle="#2e4a39"; c.beginPath(); c.arc(px,py,5.5,0,7); c.fill();
+  c.strokeStyle="#f6f1e6"; c.lineWidth=1.5; c.stroke();
+}
+function planeFromEvent(ev){
+  var r=planeCanvas.getBoundingClientRect();
+  var cx = (ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;
+  var cy = (ev.touches?ev.touches[0].clientY:ev.clientY)-r.top;
+  var x=cx/r.width*300, y=cy/r.height*300, PAD=20, inner=260;
+  var emo=Math.round(((x-PAD)/inner)*200-100);
+  var phys=Math.round(100-((y-PAD)/inner)*200);
+  Z.emo=Math.max(-100,Math.min(100,emo)); Z.phys=Math.max(-100,Math.min(100,phys));
+  document.getElementById("r-phys").value=Z.phys; document.getElementById("v-phys").textContent=Z.phys;
+  document.getElementById("r-emo").value=Z.emo; document.getElementById("v-emo").textContent=Z.emo;
+  drawPlane(); updateQuad();
+}
+function updateQuad(){
+  var q=QUADRANTS[getQuadrant(Z.phys,Z.emo)], box=document.getElementById("quad-box");
+  box.style.background="color-mix(in srgb,"+q.color+" 12%, transparent)";
+  box.style.borderColor="color-mix(in srgb,"+q.color+" 35%, transparent)";
+  box.innerHTML='<div class="qh"><span class="dot" style="background:'+q.color+'"></span>'+q.title+' — '+q.state+'</div><div class="qt">'+q.hint+'</div>';
+}
+function updateThermo(){
+  var t=Z.temp, pct=((t+40)/80)*100, col=t>=0?"#c8762f":"#c19a4b";
+  document.getElementById("merc").style.height=pct+"%"; document.getElementById("merc").style.background=col;
+  document.getElementById("bulb").style.background=col;
+  document.getElementById("v-temp").textContent=(t>0?"+":"")+t+"°C"; document.getElementById("v-temp").style.color=col;
+  document.getElementById("temp-cm").textContent=meaningComment(t);
+}
+function initZamer(){
+  planeCanvas=document.getElementById("plane"); planeCtx=planeCanvas.getContext("2d");
+  drawPlane(); updateQuad(); updateThermo();
+  document.getElementById("mental-cm").textContent=focusComment(Z.mental);
+  function start(e){dragging=true;e.preventDefault();planeFromEvent(e);}
+  function move(e){if(dragging){e.preventDefault();planeFromEvent(e);}}
+  function end(){dragging=false;}
+  planeCanvas.addEventListener("mousedown",start); window.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
+  planeCanvas.addEventListener("touchstart",start,{passive:false}); planeCanvas.addEventListener("touchmove",move,{passive:false}); planeCanvas.addEventListener("touchend",end);
+  document.getElementById("r-phys").addEventListener("input",function(e){Z.phys=+e.target.value;document.getElementById("v-phys").textContent=Z.phys;drawPlane();updateQuad();});
+  document.getElementById("r-emo").addEventListener("input",function(e){Z.emo=+e.target.value;document.getElementById("v-emo").textContent=Z.emo;drawPlane();updateQuad();});
+  document.getElementById("r-mental").addEventListener("input",function(e){Z.mental=+e.target.value;document.getElementById("v-mental").textContent=Z.mental+" кг";document.getElementById("mental-cm").textContent=focusComment(Z.mental);});
+  document.getElementById("r-temp").addEventListener("input",function(e){Z.temp=+e.target.value;updateThermo();});
+}
+function saveMeasurement(){
+  var q=getQuadrant(Z.phys,Z.emo);
+  DB.measurements.unshift({createdAt:Date.now(),physical:Z.phys,emotional:Z.emo,quadrant:q,mental:Z.mental,valueTemp:Z.temp,note:document.getElementById("note").value});
+  saveDB();
+  document.getElementById("note").value="";
+  toast("Замер сохранён · загляни в «Анализ»");
+  go("home");
+}
+
+/* ===================== ПОТОКИ ===================== */
+var flowForm={in:null,out:null};
+function openFlowForm(dir){
+  document.getElementById("add-"+dir).style.display="none";
+  flowForm[dir]={event:"",strength:5,person:"",types:[]};
+  var isIn=dir==="in";
+  var html='<div class="card">'+
+    '<label>Что произошло?</label><input type="text" id="f-event-'+dir+'" placeholder="'+(isIn?"Прогулка у моря, тёплый разговор…":"Затяжное совещание, спор…")+'">'+
+    '<label style="margin-top:11px">Какие энергии затронуло?</label><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:5px" id="f-chips-'+dir+'">';
+  ORDER.forEach(function(k){ html+='<button type="button" class="chip" data-k="'+k+'" onclick="toggleChip(\''+dir+'\',\''+k+'\',this)">'+ENERGIES[k].label+'</button>'; });
+  html+='</div>'+
+    '<label style="margin-top:11px">Сила: <span id="f-strv-'+dir+'">5</span>/10</label><input type="range" id="f-str-'+dir+'" min="1" max="10" value="5" oninput="document.getElementById(\'f-strv-'+dir+'\').textContent=this.value">'+
+    '<label style="margin-top:11px">С кем связано? (необязательно)</label><input type="text" id="f-person-'+dir+'" placeholder="Имя или роль">'+
+    '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="saveFlow(\''+dir+'\')">Сохранить</button><button class="btn btn-ghost" style="width:auto;padding:11px 14px" onclick="closeFlowForm(\''+dir+'\')">✕</button></div>'+
+    '</div>';
+  document.getElementById("form-"+dir).innerHTML=html;
+}
+function toggleChip(dir,k,el){ var i=flowForm[dir].types.indexOf(k); if(i>=0){flowForm[dir].types.splice(i,1);el.classList.remove("on");el.style.background="";}else{flowForm[dir].types.push(k);el.classList.add("on");el.style.background=ENERGIES[k].color;} }
+function closeFlowForm(dir){ document.getElementById("form-"+dir).innerHTML=""; document.getElementById("add-"+dir).style.display=""; }
+function saveFlow(dir){
+  var ev=document.getElementById("f-event-"+dir).value.trim(); if(!ev){toast("Напиши, что произошло");return;}
+  DB.flows.unshift({createdAt:Date.now(),direction:dir,event:ev,strength:+document.getElementById("f-str-"+dir).value,person:document.getElementById("f-person-"+dir).value.trim(),types:flowForm[dir].types.slice()});
+  saveDB(); closeFlowForm(dir); renderFlows(dir);
+  toast(dir==="in"?"Приток записан":"Отток записан");
+}
+function renderFlows(dir){
+  var list=DB.flows.filter(function(f){return f.direction===dir;});
+  var el=document.getElementById("list-"+dir);
+  if(!list.length){ el.innerHTML='<p class="empty">Пока пусто. Запиши первое событие.</p>'; return; }
+  var col=dir==="in"?"#2e7d5b":"#c19a4b", sign=dir==="in"?"+":"−";
+  el.innerHTML=list.map(function(f){
+    var tags=(f.types||[]).map(function(t){return '<span class="tag" style="background:color-mix(in srgb,'+ENERGIES[t].color+' 18%, transparent);color:'+ENERGIES[t].color+'">'+ENERGIES[t].short+'</span>';}).join(" ");
+    return '<div class="item"><div class="it-top">'+
+      '<svg width="16" height="16" style="margin-top:2px;flex:0 0 auto" fill="none" stroke="'+col+'" stroke-width="2" viewBox="0 0 24 24">'+(dir==="in"?'<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>':'<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>')+'</svg>'+
+      '<div style="flex:1;min-width:0"><div class="row"><span style="font-weight:600;font-size:14px">'+esc(f.event)+'</span><span style="font-weight:700;color:'+col+'">'+sign+f.strength+'</span></div>'+
+      (f.person?'<div style="font-size:12px;color:var(--muted)">с '+esc(f.person)+'</div>':'')+
+      (tags?'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">'+tags+'</div>':'')+
+      '<div style="font-size:11px;color:var(--muted);margin-top:6px">'+fmtDate(f.createdAt)+'</div></div>'+
+      '<button onclick="delFlow('+f.createdAt+',\''+dir+'\')" style="color:var(--muted);padding:4px"><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'+
+      '</div></div>';
+  }).join("");
+}
+function delFlow(id,dir){ DB.flows=DB.flows.filter(function(f){return f.createdAt!==id;}); saveDB(); renderFlows(dir); }
+
+/* Утечки */
+var leakForm=null;
+function openLeakForm(){
+  document.getElementById("add-leak").style.display="none";
+  leakForm={energyType:"emotional",rootType:"other",regularity:"situational"};
+  var enOpts=ORDER.map(function(k){return '<option value="'+k+'">'+ENERGIES[k].label+'</option>';}).join("");
+  var rtOpts=Object.keys(ROOT_TYPES).map(function(k){return '<option value="'+k+'">'+ROOT_TYPES[k]+'</option>';}).join("");
+  var regOpts=Object.keys(REGULARITY).map(function(k){return '<option value="'+k+'">'+REGULARITY[k]+'</option>';}).join("");
+  document.getElementById("form-leak").innerHTML='<div class="card">'+
+    '<label>Название утечки</label><input type="text" id="l-title" placeholder="Например: проверяю телефон по ночам">'+
+    '<div class="grid2" style="margin-top:11px"><div><label>К какой энергии</label><select id="l-energy">'+enOpts+'</select></div><div><label>Корень</label><select id="l-root">'+rtOpts+'</select></div></div>'+
+    '<label style="margin-top:11px">Как часто</label><select id="l-reg">'+regOpts+'</select>'+
+    '<label style="margin-top:11px">Насколько забирает: <span id="l-rv">5</span>/10</label><input type="range" id="l-rating" min="1" max="10" value="5" oninput="document.getElementById(\'l-rv\').textContent=this.value">'+
+    '<label style="margin-top:11px">Следующий шаг</label><textarea id="l-action" placeholder="Один маленький шаг, чтобы перекрыть утечку"></textarea>'+
+    '<div style="display:flex;gap:8px;margin-top:14px"><button class="btn" onclick="saveLeak()">Сохранить</button><button class="btn btn-ghost" style="width:auto;padding:11px 14px" onclick="closeLeakForm()">✕</button></div>'+
+    '</div>';
+  document.getElementById("l-energy").value="emotional";
+}
+function closeLeakForm(){ document.getElementById("form-leak").innerHTML=""; document.getElementById("add-leak").style.display=""; }
+function saveLeak(){
+  var t=document.getElementById("l-title").value.trim(); if(!t){toast("Назови утечку");return;}
+  DB.leaks.unshift({createdAt:Date.now(),title:t,energyType:document.getElementById("l-energy").value,rootType:document.getElementById("l-root").value,regularity:document.getElementById("l-reg").value,rating:+document.getElementById("l-rating").value,status:"active",actionPlan:document.getElementById("l-action").value.trim()});
+  saveDB(); closeLeakForm(); renderLeaks();
+  toast("Утечка добавлена · назвать — значит начать закрывать");
+}
+function renderLeaks(){
+  var el=document.getElementById("list-leaks");
+  if(!DB.leaks.length){ el.innerHTML='<p class="empty">Утечек не отмечено. Это хорошо.</p>'; return; }
+  el.innerHTML=DB.leaks.map(function(l){
+    var st=LEAK_STATUS[l.status];
+    return '<div class="item"><div class="it-top">'+
+      '<svg width="16" height="16" style="margin-top:2px;flex:0 0 auto" fill="none" stroke="#8b3a3a" stroke-width="2" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>'+
+      '<div style="flex:1;min-width:0"><div class="row"><span style="font-weight:600;font-size:14px">'+esc(l.title)+'</span><span style="font-weight:700;color:#8b3a3a">−'+l.rating+'</span></div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;font-size:11px;color:var(--muted)"><span class="tag" style="background:#0000000a">'+ENERGIES[l.energyType].label+'</span><span class="tag" style="background:#0000000a">'+ROOT_TYPES[l.rootType]+'</span><span class="tag" style="background:#0000000a">'+REGULARITY[l.regularity]+'</span></div>'+
+      (l.actionPlan?'<p style="font-size:12px;color:#3c4a40;margin-top:8px"><b style="color:var(--green)">Шаг:</b> '+esc(l.actionPlan)+'</p>':'')+
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:10px"><span class="tag" style="font-weight:600;background:color-mix(in srgb,'+st.color+' 16%, transparent);color:'+st.color+'">'+st.label+'</span>'+
+      '<div style="margin-left:auto;display:flex;gap:4px">'+
+      (l.status!=="inwork"&&l.status!=="closed"?'<button onclick="leakStatus('+l.createdAt+',\'inwork\')" style="font-size:11px;color:var(--muted);padding:2px 6px">В работу</button>':'')+
+      (l.status!=="closed"?'<button onclick="leakStatus('+l.createdAt+',\'closed\')" style="font-size:11px;color:var(--muted);padding:2px 6px">Закрыть</button>':'')+
+      '<button onclick="delLeak('+l.createdAt+')" style="color:var(--muted);padding:2px 4px"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'+
+      '</div></div></div></div></div>';
+  }).join("");
+}
+function leakStatus(id,s){ DB.leaks.forEach(function(l){if(l.createdAt===id)l.status=s;}); saveDB(); renderLeaks(); }
+function delLeak(id){ DB.leaks=DB.leaks.filter(function(l){return l.createdAt!==id;}); saveDB(); renderLeaks(); }
+
+/* ===================== АНАЛИЗ ===================== */
+function renderAnaliz(){
+  var sorted=DB.measurements.slice().sort(function(a,b){return a.createdAt-b.createdAt;});
+  var c=document.getElementById("analiz-content");
+  if(!sorted.length){ c.innerHTML='<div class="card"><p class="empty">Нет данных для анализа. Сделай несколько замеров, и здесь появятся графики.</p></div>'; return; }
+  var totalIn=DB.flows.filter(function(f){return f.direction==="in";}).reduce(function(s,f){return s+f.strength;},0);
+  var totalOut=DB.flows.filter(function(f){return f.direction==="out";}).reduce(function(s,f){return s+f.strength;},0);
+  var bal=totalIn-totalOut, sum=totalIn+totalOut;
+  var inPct=sum?totalIn/sum*100:0, outPct=sum?totalOut/sum*100:0;
+  var recent=sorted.slice(-7);
+
+  c.innerHTML=
+    '<div class="card"><h2>Баланс энергии</h2><p class="hint">Приток − Отток за всё время</p>'+
+      '<div style="display:flex;align-items:flex-end;gap:14px"><div style="flex:1">'+
+      '<div style="display:flex;height:28px;border-radius:9px;overflow:hidden;background:#e2d7c1">'+(sum?'<div style="width:'+inPct+'%;background:#2e7d5b"></div><div style="width:'+outPct+'%;background:#c19a4b"></div>':'')+'</div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px"><span>притоки +'+totalIn+'</span><span>оттоки −'+totalOut+'</span></div></div>'+
+      '<div style="text-align:right"><div style="font-size:24px;font-weight:700;color:'+(bal>=0?"#2e7d5b":"#8b3a3a")+'">'+(bal>0?"+":"")+bal+'</div><div style="font-size:11px;color:var(--muted)">'+(bal>=0?"в ресурсе":"в минусе")+'</div></div></div></div>'+
+    '<div class="card"><h2>Профиль энергий</h2><p class="hint">Среднее за последние '+recent.length+' '+pluralZamer(recent.length)+'</p><canvas id="radar" width="320" height="260"></canvas></div>'+
+    '<div class="card"><h2 style="margin-bottom:10px">Динамика во времени</h2><canvas id="lines" width="320" height="220"></canvas>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:12px">'+ORDER.map(function(k){return '<span style="display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)"><span style="width:10px;height:10px;border-radius:50%;background:'+ENERGIES[k].color+'"></span>'+ENERGIES[k].label+'</span>';}).join("")+'</div></div>';
+  drawRadar(recent); drawLines(sorted);
+}
+function drawRadar(recent){
+  var cv=document.getElementById("radar"); if(!cv)return; var c=cv.getContext("2d");
+  var W=cv.width,H=cv.height,cx=W/2,cy=H/2+6,R=Math.min(W,H)/2-44;
+  c.clearRect(0,0,W,H);
+  function avg(sel){return recent.length?recent.reduce(function(s,m){return s+sel(m);},0)/recent.length:0;}
+  var vals={physical:avg(function(m){return (m.physical+100)/2;}),emotional:avg(function(m){return (m.emotional+100)/2;}),mental:avg(function(m){return m.mental*10;}),value:avg(function(m){return (m.valueTemp+40)/80*100;})};
+  var ang=[-Math.PI/2,0,Math.PI/2,Math.PI]; // тело(в), чувства(пр), фокус(н), смысл(л)
+  var keys=["physical","emotional","mental","value"], labels=["Тело","Чувства","Фокус","Смысл"];
+  // сетка
+  c.strokeStyle="#ddd3c0"; c.lineWidth=1;
+  [.25,.5,.75,1].forEach(function(f){ c.beginPath(); ang.forEach(function(a,i){var x=cx+Math.cos(a)*R*f,y=cy+Math.sin(a)*R*f; i?c.lineTo(x,y):c.moveTo(x,y);}); c.closePath(); c.stroke(); });
+  ang.forEach(function(a){ c.beginPath(); c.moveTo(cx,cy); c.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R); c.stroke(); });
+  // полигон
+  c.beginPath(); ang.forEach(function(a,i){ var v=vals[keys[i]]/100, x=cx+Math.cos(a)*R*v, y=cy+Math.sin(a)*R*v; i?c.lineTo(x,y):c.moveTo(x,y); }); c.closePath();
+  c.fillStyle="rgba(46,74,57,.35)"; c.fill(); c.strokeStyle="#2e4a39"; c.lineWidth=2; c.stroke();
+  // подписи
+  c.fillStyle="#6c7a70"; c.font="12px Manrope, sans-serif"; c.textAlign="center"; c.textBaseline="middle";
+  ang.forEach(function(a,i){ var x=cx+Math.cos(a)*(R+20),y=cy+Math.sin(a)*(R+16); c.fillText(labels[i],x,y); });
+}
+function drawLines(sorted){
+  var cv=document.getElementById("lines"); if(!cv)return; var c=cv.getContext("2d");
+  var W=cv.width,H=cv.height,PADL=28,PADB=26,PADT=8,PADR=8;
+  var pw=W-PADL-PADR, ph=H-PADT-PADB;
+  c.clearRect(0,0,W,H);
+  // оси Y 0..100
+  c.strokeStyle="#e6ddca"; c.fillStyle="#6c7a70"; c.font="10px Manrope, sans-serif"; c.lineWidth=1; c.textAlign="right"; c.textBaseline="middle";
+  [0,25,50,75,100].forEach(function(v){ var y=PADT+ph-(v/100)*ph; c.beginPath(); c.moveTo(PADL,y); c.lineTo(W-PADR,y); c.stroke(); c.fillText(v,PADL-4,y); });
+  var n=sorted.length;
+  function xAt(i){ return n===1?PADL+pw/2:PADL+(i/(n-1))*pw; }
+  function yAt(v){ return PADT+ph-(v/100)*ph; }
+  var series={physical:function(m){return (m.physical+100)/2;},emotional:function(m){return (m.emotional+100)/2;},mental:function(m){return m.mental*10;},value:function(m){return (m.valueTemp+40)/80*100;}};
+  ORDER.forEach(function(k){
+    c.strokeStyle=ENERGIES[k].color; c.fillStyle=ENERGIES[k].color; c.lineWidth=2;
+    c.beginPath(); sorted.forEach(function(m,i){var x=xAt(i),y=yAt(series[k](m)); i?c.lineTo(x,y):c.moveTo(x,y);}); c.stroke();
+    sorted.forEach(function(m,i){var x=xAt(i),y=yAt(series[k](m)); c.beginPath(); c.arc(x,y,2.6,0,7); c.fill();});
+  });
+  // подписи X (первая и последняя дата)
+  c.fillStyle="#6c7a70"; c.font="10px Manrope, sans-serif"; c.textBaseline="top";
+  function dl(t){return new Date(t).toLocaleDateString("ru-RU",{day:"numeric",month:"short"});}
+  c.textAlign="left"; c.fillText(dl(sorted[0].createdAt),PADL,H-PADB+5);
+  if(n>1){ c.textAlign="right"; c.fillText(dl(sorted[n-1].createdAt),W-PADR,H-PADB+5); }
+}
+
+/* ===================== СТАРТ ===================== */
+initZamer();
+renderHome();
+</script>
+</body>
+</html>
